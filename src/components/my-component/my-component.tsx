@@ -7,6 +7,6 @@ import { MyMixin } from './my-mixin';
 })
 export class MyComponent extends Mixin(MyMixin) {
   componentDidLoad() {
-    console.log(this.propA);
+    this.test();
   }
 }
