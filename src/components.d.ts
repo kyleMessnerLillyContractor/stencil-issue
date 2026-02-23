@@ -5,12 +5,15 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { SomeType } from "./components/ComponentC/ComponentC";
+export { SomeType } from "./components/ComponentC/ComponentC";
 export namespace Components {
     interface ComponentA {
     }
     interface ComponentB {
     }
     interface ComponentC {
+        "someType": SomeType;
     }
     interface ComponentD {
     }
@@ -48,18 +51,26 @@ declare global {
     }
 }
 declare namespace LocalJSX {
+    type OneOf<K extends string, PropT, AttrT = PropT> = { [P in K]: PropT } & { [P in `attr:${K}` | `prop:${K}`]?: never } | { [P in `attr:${K}`]: AttrT } & { [P in K | `prop:${K}`]?: never } | { [P in `prop:${K}`]: PropT } & { [P in K | `attr:${K}`]?: never };
+
     interface ComponentA {
     }
     interface ComponentB {
     }
     interface ComponentC {
+        "someType": SomeType;
     }
     interface ComponentD {
     }
+
+    interface ComponentCAttributes {
+        "someType": SomeType;
+    }
+
     interface IntrinsicElements {
         "component-a": ComponentA;
         "component-b": ComponentB;
-        "component-c": ComponentC;
+        "component-c": Omit<ComponentC, keyof ComponentCAttributes> & { [K in keyof ComponentC & keyof ComponentCAttributes]?: ComponentC[K] } & { [K in keyof ComponentC & keyof ComponentCAttributes as `attr:${K}`]?: ComponentCAttributes[K] } & { [K in keyof ComponentC & keyof ComponentCAttributes as `prop:${K}`]?: ComponentC[K] } & OneOf<"someType", ComponentC["someType"], ComponentCAttributes["someType"]>;
         "component-d": ComponentD;
     }
 }
