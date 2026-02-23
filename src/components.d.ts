@@ -5,10 +5,13 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { SomeOtherType } from "./components/ComponentA/ComponentA";
 import { SomeType } from "./components/ComponentC/ComponentC";
+export { SomeOtherType } from "./components/ComponentA/ComponentA";
 export { SomeType } from "./components/ComponentC/ComponentC";
 export namespace Components {
     interface ComponentA {
+        "someOtherType": SomeOtherType;
     }
     interface ComponentB {
     }
@@ -54,6 +57,7 @@ declare namespace LocalJSX {
     type OneOf<K extends string, PropT, AttrT = PropT> = { [P in K]: PropT } & { [P in `attr:${K}` | `prop:${K}`]?: never } | { [P in `attr:${K}`]: AttrT } & { [P in K | `prop:${K}`]?: never } | { [P in `prop:${K}`]: PropT } & { [P in K | `attr:${K}`]?: never };
 
     interface ComponentA {
+        "someOtherType": SomeOtherType;
     }
     interface ComponentB {
     }
@@ -63,12 +67,15 @@ declare namespace LocalJSX {
     interface ComponentD {
     }
 
+    interface ComponentAAttributes {
+        "someOtherType": SomeOtherType;
+    }
     interface ComponentCAttributes {
         "someType": SomeType;
     }
 
     interface IntrinsicElements {
-        "component-a": ComponentA;
+        "component-a": Omit<ComponentA, keyof ComponentAAttributes> & { [K in keyof ComponentA & keyof ComponentAAttributes]?: ComponentA[K] } & { [K in keyof ComponentA & keyof ComponentAAttributes as `attr:${K}`]?: ComponentAAttributes[K] } & { [K in keyof ComponentA & keyof ComponentAAttributes as `prop:${K}`]?: ComponentA[K] } & OneOf<"someOtherType", ComponentA["someOtherType"], ComponentAAttributes["someOtherType"]>;
         "component-b": ComponentB;
         "component-c": Omit<ComponentC, keyof ComponentCAttributes> & { [K in keyof ComponentC & keyof ComponentCAttributes]?: ComponentC[K] } & { [K in keyof ComponentC & keyof ComponentCAttributes as `attr:${K}`]?: ComponentCAttributes[K] } & { [K in keyof ComponentC & keyof ComponentCAttributes as `prop:${K}`]?: ComponentC[K] } & OneOf<"someType", ComponentC["someType"], ComponentCAttributes["someType"]>;
         "component-d": ComponentD;
